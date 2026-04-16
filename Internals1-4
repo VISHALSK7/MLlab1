@@ -1,0 +1,131 @@
+1. Finds
+
+import csv
+a=[]
+with open('finds.csv') as csfile:
+          reader = csv.reader(csfile)
+          for row in reader:
+              a.append(row)
+              print(row)
+
+num_attributes = len(a[0]) - 1
+print(num_attributes)
+
+print("The most specific hypothese:", ["0"]*num_attributes)
+print("The most generic hypothese:", ["?"]*num_attributes)
+
+hypothesis = a[1][:-1]
+
+for i in range(len(a)):
+    if a[i][num_attributes] == "Yes":
+        for j in range(num_attributes):
+            if a[i][j] != hypothesis[j]:
+                hypothesis[j] = '?'
+
+        print("Step",i+1,":",hypothesis)
+
+print("\nFinal Hypothesis:",hypothesis)
+
+2.SVM
+
+import numpy as np
+X = np.array([[2,2],[2,3],[3,2],[8,8],[8,9],[9,8]],float)
+y = np.array([-1,-1,-1,1,1,1],float)
+
+X = (X - X.mean(axis=0)/X.std(axis=0))
+
+def train(X,y,lr=0.01,C=1.0,epochs=1000):
+    n , d = X.shape
+    w = np.zeros(d)
+    b = 0.0
+
+    for _ in range(epochs):
+        for i in range(n):
+            xi,yi = X[i],y[i]
+            margin = y[i] * (np.dot(w,xi)+b)
+
+            if margin >=1:
+                w -= lr*w
+            else:
+                w -= lr*(w-C*yi*xi)
+                b += lr*C*yi
+
+    return w,b
+
+w , b = train(X,y,lr=0.01,C=2.0,epochs=2000)
+
+print("W=",w)
+print("b=",b)
+
+def predict(X,w,b):
+    return np.where(X@w+b>=0,1,-1)
+
+y_pred = predict(X,w,b)
+
+print("Predictions:",y_pred)
+print("True Labels:",y)
+print("Accuracy:",(y_pred == y).mean())
+
+3. ANN
+
+import numpy as np
+
+# Input & Output
+X = np.random.randint(1,5,2)
+Y = np.array([1.0,0.0])
+
+# Weights
+W1 = np.random.rand(2,4)
+W2 = np.random.rand(4,2)
+
+# Sigmoid
+def s(x):
+    return 1/(1+np.exp(-x))
+
+# Training
+for i in range(6000):
+    h = s(X @ W1)
+    o = s(h @ W2)
+
+    e = Y - o
+
+    d_o = e * o * (1 - o)
+    d_h = h * (1 - h) * (d_o @ W2.T)
+
+    W2 += 0.05 * np.outer(h, d_o)
+    W1 += 0.05 * np.outer(X, d_h)
+
+    if i < 5 or i > 5995:
+        print(i, o)
+
+4. Naive
+
+import pandas as pd, math
+from sklearn.metrics import confusion_matrix
+
+df = pd.read_csv("tennis.csv")
+print(df)
+
+t, p = [], []
+
+print("PlayTennis No Yes")
+print(df["PlayTennis"].value_counts())
+
+for _, r in df.iterrows():
+    res = []
+    for l in ["No", "Yes"]:
+        prob = math.log(len(df[df["PlayTennis"]==l]) / len(df))
+
+        for c in df.columns[:-1]:
+            count = len(df[(df["PlayTennis"]==l) & (df[c]==r[c])])
+            prob += math.log((count / len(df[df["PlayTennis"]==l])) + 1)
+
+        res.append(prob)
+
+    print(res)
+    t.append(r["PlayTennis"])
+    p.append(["No","Yes"][res.index(max(res))])
+
+print(confusion_matrix(t,p))
+print(t)
+print(p)
