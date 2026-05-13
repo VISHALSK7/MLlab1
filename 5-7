@@ -1,0 +1,63 @@
+5th Program
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.cluster import KMeans
+from sklearn.mixture import GaussianMixture
+from sklearn.metrics import accuracy_score
+
+x,y = load_iris(return_X_y=True)
+
+x1,x2,y1,y2 = train_test_split(x,y,test_size=0.3)
+
+k = KMeans(n_clusters=3).fit(x1,y1)
+print("KMeans Accuracy =",accuracy_score(y2,k.predict(x2)))
+
+e = GaussianMixture(n_components=3).fit(x1,y1)
+print("EM Accuracy =",accuracy_score(y2,e.predict(x2)))
+
+
+6th Program
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import classification_report,confusion_matrix
+
+iris = load_iris()
+
+X = iris.data
+y = iris.target
+
+X_train,X_test,y_train,y_test = train_test_split(
+    X,y,train_size=0.8,random_state=100
+)
+
+model = KNeighborsClassifier(n_neighbors=3)
+
+model.fit(X_train,y_train)
+
+predicted = model.predict(X_test)
+
+print(confusion_matrix(y_test,predicted))
+print(classification_report(y_test,predicted))
+
+7th
+import numpy as np
+import matplotlib.pyplot as plt
+
+x=np.linspace(-5,5,1000)
+y=np.log(abs(x**2-1)+0.5)
+x=x+np.random.normal(0,0.05,1000)
+
+def lr(x0,t):
+    X=np.c_[np.ones(len(x)),x]
+    w=np.exp(-(x-x0)**2/(2*t**2))
+    W=np.diag(w)
+    b=np.linalg.pinv(X.T@W@X)@X.T@W@y
+    return np.array([1,x0])@b
+
+d=np.linspace(-5,5,500)
+p=[lr(i,0.03) for i in d]
+
+plt.scatter(x,y,alpha=0.3)
+plt.plot(d,p,'r')
+plt.show()
